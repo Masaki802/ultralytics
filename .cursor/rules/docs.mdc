@@ -1,0 +1,15 @@
+---
+description: Document the approved Results.plot display-only class filtering behavior for prediction users.
+globs: docs/en/modes/predict.md
+alwaysApply: false
+---
+
+# Prediction documentation
+
+- Update only `docs/en/modes/predict.md` for this contribution.
+- Show `result.plot(classes=[0, 5])` using numeric class IDs consistent with existing Ultralytics APIs.
+- State that filtering affects rendering only: stored predictions are unchanged and inference is not rerun.
+- State that `None` shows all instances and `[]` shows no per-instance annotations.
+- Keep the example concise and compatible with the current prediction documentation structure.
+- Format docs Markdown with the repository's pinned Prettier command from `AGENTS.md` when documentation changes.
+

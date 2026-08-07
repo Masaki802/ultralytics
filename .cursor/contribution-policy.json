@@ -1,0 +1,41 @@
+{
+  "schema_version": 2,
+  "issue_identifier_template": "{{identifier}}",
+  "issue_identifier_regex": "^[A-Za-z][A-Za-z0-9]*-[0-9]+$",
+  "work_tracking_system": "Linear",
+  "linear_project": "ultralytics",
+  "approved_repository": "Masaki802/ultralytics",
+  "integration_roles": {
+    "cursor": "orchestration, implementation, review, and readiness",
+    "linear": "requirements, ownership, acceptance criteria, and work status",
+    "github": "code, pull requests, review, and CI status",
+    "slack": "human discussion, approvals, and concise linked notifications"
+  },
+  "native_link_requirements": [
+    "linear_issue_to_github_pr",
+    "slack_thread_to_linear_and_github_records"
+  ],
+  "read_only_repositories": [
+    "ultralytics/ultralytics"
+  ],
+  "expected_branch_template": "feature/{{identifier}}",
+  "artifact_directory_template": "artifacts/{{identifier}}",
+  "contribution_paths": [
+    "ultralytics/engine/results.py",
+    "tests/test_python.py",
+    "docs/en/modes/predict.md"
+  ],
+  "evidence_prefixes": [
+    "artifacts/{{identifier}}/"
+  ],
+  "governance_prefixes": [
+    ".cursor/",
+    "automation/"
+  ],
+  "forbidden_prefixes": [
+    ".github/workflows/",
+    "ultralytics/models/",
+    "ultralytics/nn/",
+    "ultralytics/cfg/"
+  ]
+}

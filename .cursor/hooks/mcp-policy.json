@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "approved_repository": "Masaki802/ultralytics",
+  "read_only_repositories": [
+    "ultralytics/ultralytics"
+  ],
+  "approved_write_tools": [],
+  "approved_read_tool_patterns": [
+    "(^|[_:.])(get|read|list|search|find|fetch|view|inspect)([_:.]|$)",
+    "(^|[_:.])(issue|pull_request|pr|workflow|comment)s?[_:.](get|list|search|read)([_:.]|$)"
+  ],
+  "always_denied_tool_patterns": [
+    "(^|[_:.])(merge|release|publish|deploy|delete|remove|destroy|force_push|resolve|ignore|mute|archive)([_:.]|$)"
+  ],
+  "configuration_note": "Populate approved_write_tools with exact GitHub, Linear, and Slack plugin tool names after a dry run. Do not add wildcards."
+}

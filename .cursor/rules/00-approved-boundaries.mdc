@@ -1,0 +1,38 @@
+---
+description: Repository boundaries and approval gates for the governed first-contribution workflow.
+globs:
+alwaysApply: true
+---
+
+# Approved boundaries
+
+- Treat `Masaki802/ultralytics` as the only writable repository. Treat `ultralytics/ultralytics` as read-only.
+- Never merge, release, publish, delete remote resources, force-push, push to `main`, or write to upstream.
+- The only files allowed in the upstream-ready contribution diff are:
+  - `ultralytics/engine/results.py`
+  - `tests/test_python.py`
+  - `docs/en/modes/predict.md`
+- The feature branch begins with a committed workflow baseline containing `.cursor/`, `automation/`, and `artifacts/`.
+  Keep later product work in a separate commit, and exclude the workflow baseline from any actual upstream submission.
+- Before source edits, verify the Linear identifier passed to the Skill belongs to project `ultralytics`, then verify its owning team,
+  fork, local branch/worktree, acceptance criteria, upstream base commit, and original Linear-bot intake message. No
+  Linear comment is required for local setup; the native GitHub branch link should appear after the human runs the
+  workflow-baseline push.
+  Stop on any mismatch or probable duplicate.
+- Let native GitHub↔Linear integration synchronize work and CI state. This workflow never manually closes Linear.
+- Do not edit implementation code while Cursor is still preparing or revising the plan.
+- A human clicking **Build** on the reviewed Cursor `.plan.md` is explicit approval to implement exactly that plan in
+  the current local feature worktree. It does not approve network access, a push, a PR, or any upstream write.
+- When execution begins from that approved plan and before source edits, Cursor Agent—not the planning Skill—creates
+  `artifacts/<identifier>/` and records `artifacts/<identifier>/workflow-state.json` with the runtime Linear identifier,
+  expected `feature/<identifier>` branch, base SHA, three-path allowlist, and `design_approved: true`. It also records
+  `artifacts/<identifier>/approvals.md` with `design: approved` while `branch-push`, `draft-pr`, and `network` remain
+  denied until separately approved. Never read or update another feature's artifact folder.
+- A human request to push the current feature branch to their fork and open a draft PR is explicit approval for
+  `branch-push` and `draft-pr` for that feature only. Before either action, Cursor Agent records both as `approved` in
+  `artifacts/<identifier>/approvals.md`. This does not authorize another branch, a ready-for-review PR, an upstream
+  write, merge, release, publication, deployment, or closing the Linear issue.
+- If the requested work needs another source, test, docs, dependency, CI, model, training, tracking, or wrapper path,
+  stop and request an explicit scope change.
+- Read only repository files needed for the current phase. Do not import code or context from unapproved repositories.
+- `CONTRIBUTING.md` and `AGENTS.md` are authoritative. Surface conflicts rather than silently weakening them.
