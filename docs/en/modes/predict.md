@@ -879,6 +879,13 @@ The `plot()` method supports various arguments to customize the output:
 | `filename`   | `str`                        | Path and name of the file to save the annotated image if `save` is `True`. | `None`            |
 | `color_mode` | `str`                        | Specify the color mode, e.g., 'instance' or 'class'.                       | `'class'`         |
 | `txt_color`  | `tuple[int, int, int]`       | BGR text color for bounding box and image classification label.            | `(255, 255, 255)` |
+| `classes`    | `list[int]`                  | Filter plotted instances by class ID. `None` shows all; `[]` shows none.   | `None`            |
+
+`classes` affects rendering only: stored predictions stay unchanged and inference is not rerun. Example:
+
+```python
+im_bgr = r.plot(classes=[0, 5])  # draw only class IDs 0 and 5
+```
 
 ## Thread-Safe Inference
 
