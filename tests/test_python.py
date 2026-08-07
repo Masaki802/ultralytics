@@ -889,6 +889,85 @@ def test_results_plot_without_boxes():
         assert r.plot(color_mode=color_mode).shape == orig_img.shape
 
 
+def _plot_classes_results(numpy_backed: bool = False):
+    """Build a small synthetic detect+segment Results for display-only class filter tests."""
+    from ultralytics.engine.results import Results
+
+    h, w = 64, 64
+    orig_img = np.zeros((h, w, 3), dtype=np.uint8)
+    boxes = torch.tensor([[10.0, 10.0, 30.0, 30.0, 0.9, 0.0], [40.0, 40.0, 60.0, 60.0, 0.8, 1.0]])
+    masks = torch.zeros((2, h, w), dtype=torch.float32)
+    masks[0, 10:30, 10:30] = 1.0
+    masks[1, 40:60, 40:60] = 1.0
+    if numpy_backed:
+        boxes, masks = boxes.numpy(), masks.numpy()
+    return Results(orig_img, path="image.jpg", names={0: "a", 1: "b"}, boxes=boxes, masks=masks)
+
+
+def test_plot_classes_none_one_multiple_and_alignment():
+    """plot(classes=...) filters rendering only; None matches default; selected classes stay mask-aligned."""
+    from ultralytics.engine.results import Results
+
+    r = _plot_classes_results()
+    blank = np.zeros_like(r.orig_img)
+    full = r.plot(img=blank.copy(), labels=False, conf=False)
+    assert np.array_equal(r.plot(img=blank.copy(), labels=False, conf=False, classes=None), full)
+
+    only0 = r.plot(img=blank.copy(), labels=False, conf=False, classes=[0])
+    only1 = r.plot(img=blank.copy(), labels=False, conf=False, classes=[1])
+    both = r.plot(img=blank.copy(), labels=False, conf=False, classes=[0, 1])
+    assert not np.array_equal(only0, full)
+    assert not np.array_equal(only1, full)
+    assert not np.array_equal(only0, only1)
+    assert np.array_equal(both, full)
+
+    # Class-0-only Results (same box+mask) must match classes=[0] rendering
+    subset = Results(
+        r.orig_img.copy(),
+        path=r.path,
+        names=r.names,
+        boxes=r.boxes.data[:1].clone(),
+        masks=r.masks.data[:1].clone(),
+    )
+    expected0 = subset.plot(img=blank.copy(), labels=False, conf=False)
+    assert np.array_equal(only0, expected0)
+
+
+def test_plot_classes_empty_unknown_and_no_mutation():
+    """Empty/unknown class filters draw no instances and leave stored Results unchanged."""
+    r = _plot_classes_results()
+    boxes_before = r.boxes.data.clone()
+    masks_before = r.masks.data.clone()
+    blank = np.zeros_like(r.orig_img)
+
+    empty = r.plot(img=blank.copy(), labels=False, conf=False, classes=[])
+    unknown = r.plot(img=blank.copy(), labels=False, conf=False, classes=[99])
+    assert np.array_equal(empty, blank)
+    assert np.array_equal(unknown, blank)
+    assert torch.equal(r.boxes.data, boxes_before)
+    assert torch.equal(r.masks.data, masks_before)
+
+    # Masks-only Results with classes set: no class source → no per-instance overlays
+    from ultralytics.engine.results import Results
+
+    masks_only = Results(blank.copy(), path="image.jpg", names={0: "a"}, masks=torch.ones((1, 64, 64)))
+    assert np.array_equal(masks_only.plot(img=blank.copy(), classes=[0], boxes=False), blank)
+
+
+def test_plot_classes_numpy_backed():
+    """NumPy-backed boxes/masks honor the same display-only classes filter."""
+    r = _plot_classes_results(numpy_backed=True)
+    blank = np.zeros_like(r.orig_img)
+    boxes_before = r.boxes.data.copy()
+    masks_before = r.masks.data.copy()
+    only0 = r.plot(img=blank.copy(), labels=False, conf=False, classes=[0])
+    full = r.plot(img=blank.copy(), labels=False, conf=False)
+    assert not np.array_equal(only0, full)
+    assert np.array_equal(r.plot(img=blank.copy(), labels=False, conf=False, classes=[]), blank)
+    assert np.array_equal(r.boxes.data, boxes_before)
+    assert np.array_equal(r.masks.data, masks_before)
+
+
 def test_results_depth_field():
     """A depth array becomes a DepthMap that survives the .cpu().numpy() chain."""
     from ultralytics.engine.results import DepthMap, Results
