@@ -1,0 +1,48 @@
+{
+  "base_sha": "b168a97f4ff96b99427a998cb9dd82c39284f95d",
+  "branch": "feature/fea-3",
+  "checks": [
+    {
+      "command": [
+        "pytest",
+        "tests/test_python.py",
+        "-k",
+        "plot_classes",
+        "-q"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "\u001b[32m.\u001b[0m\u001b[32m.\u001b[0m\u001b[32m.\u001b[0m\u001b[32m.\u001b[0m\u001b[32m                                                                     [100%]\u001b[0m\n============================= slowest 30 durations =============================\n0.01s call     tests/test_python.py::test_plot_classes_none_matches_default\n\n(11 durations < 0.005s hidden.  Use -vv to show these durations.)\n\u001b[32m\u001b[32m\u001b[1m4 passed\u001b[0m, \u001b[33m133 deselected\u001b[0m\u001b[32m in 7.47s\u001b[0m\u001b[0m\n"
+    },
+    {
+      "command": [
+        "ruff",
+        "check",
+        "ultralytics/engine/results.py",
+        "tests/test_python.py"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "\u001b[1;32mAll checks passed!\u001b[0m\n"
+    },
+    {
+      "command": [
+        "ruff",
+        "format",
+        "--check",
+        "ultralytics/engine/results.py",
+        "tests/test_python.py"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "2 files already formatted\n"
+    }
+  ],
+  "diff_fingerprint_sha256": "67a841b2e491b2337f604dab60ac0498ed8711e8b2605c379b2c621b4e7204ac",
+  "head_sha": "b168a97f4ff96b99427a998cb9dd82c39284f95d",
+  "issue": "FEA-3",
+  "recorded_at": "2026-08-07T17:45:15.439664+00:00",
+  "repository": "Masaki802/ultralytics",
+  "schema_version": 1,
+  "status": "passed"
+}

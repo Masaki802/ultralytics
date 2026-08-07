@@ -1,0 +1,21 @@
+---
+description: Apply the approved Results.plot display-filter contract when changing the Results API.
+globs: ultralytics/engine/results.py
+alwaysApply: false
+---
+
+# `Results.plot()` contract
+
+- Extend the existing `Results.plot()` owner; do not implement filtering in a showcase, predictor, or parallel helper.
+- Add only the approved public argument: `classes: list[int] | None = None`.
+- `classes=None` must preserve existing output and control flow.
+- Numeric IDs follow the existing Ultralytics `classes=[...]` convention. Do not add name parsing or a new query language.
+- `classes=[]` draws no per-instance boxes, masks, keypoints, or oriented boxes while retaining non-instance behavior.
+- Never mutate the original `Results` object or any stored tensor/array.
+- Apply one selection consistently so boxes/OBB, masks, keypoints, track IDs, labels, colors, and instance order stay
+  aligned for Torch- and NumPy-backed results.
+- Classification probabilities, semantic masks, depth maps, the source image, and inference results remain unchanged.
+- Preserve `pil`, `show`, `save`, `img`, `color_mode`, and existing plotting behavior.
+- Follow Python 3.8-compatible syntax already used by this repository, Google-style docstrings, and the 120-column limit.
+- Search for existing slicing/filtering behavior before adding code. Prefer the smallest change in the current owner.
+

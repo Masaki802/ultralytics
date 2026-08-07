@@ -492,6 +492,7 @@ class Results(SimpleClass, DataExportMixin):
         filename: str | None = None,
         color_mode: str = "class",
         txt_color: tuple[int, int, int] = (255, 255, 255),
+        classes: list[int] | None = None,
     ) -> np.ndarray:
         """Plot detection results on an input BGR image.
 
@@ -514,6 +515,8 @@ class Results(SimpleClass, DataExportMixin):
             filename (str | None): Filename to save image if save is True.
             color_mode (str): Specify the color mode, e.g., 'instance' or 'class'.
             txt_color (tuple[int, int, int]): Text color in BGR format for classification output.
+            classes (list[int] | None): Filter plotted instances by class ID. `None` plots all instances; `[]` plots
+                none. Affects rendering only; stored predictions are unchanged.
 
         Returns:
             (np.ndarray | PIL.Image.Image): Annotated image as a NumPy array (BGR) or PIL image (RGB) if `pil=True`.
@@ -523,6 +526,7 @@ class Results(SimpleClass, DataExportMixin):
             >>> for result in results:
             ...     im = result.plot(pil=True)
             ...     im.show()
+            >>> result.plot(classes=[0, 5])  # plot only selected classes (display-only)
         """
         assert color_mode in {"instance", "class"}, f"Expected color_mode='instance' or 'class', not {color_mode}."
         if img is None and isinstance(self.orig_img, torch.Tensor):
@@ -533,6 +537,22 @@ class Results(SimpleClass, DataExportMixin):
         pred_boxes, show_boxes = self.obb if is_obb else self.boxes, boxes
         pred_masks, show_masks = self.masks, masks
         pred_probs, show_probs = self.probs, probs
+        pred_kpts = self.keypoints
+        if classes is not None:
+            if pred_boxes is not None:
+                cls = pred_boxes.cls
+                if isinstance(cls, torch.Tensor):
+                    classes_t = torch.tensor(classes, device=cls.device, dtype=cls.dtype)
+                    keep = (cls.view(-1, 1) == classes_t).any(1)
+                else:
+                    keep = np.isin(cls, classes)
+                pred_boxes = pred_boxes[keep]
+                if pred_masks is not None:
+                    pred_masks = pred_masks[keep]
+                if pred_kpts is not None:
+                    pred_kpts = pred_kpts[keep]
+            else:
+                pred_masks, pred_kpts = None, None
         if pred_boxes is not None and (show_boxes or (pred_masks and show_masks)):
             pred_boxes = pred_boxes.cpu()  # one host transfer avoids per-box GPU syncs in the color and label loops
         annotator = Annotator(
@@ -599,8 +619,8 @@ class Results(SimpleClass, DataExportMixin):
             annotator.depth_map(d)
 
         # Plot Pose results
-        if self.keypoints is not None:
-            for i, k in enumerate(reversed(self.keypoints.cpu().numpy().data)):  # one host transfer, no per-kpt syncs
+        if pred_kpts is not None:
+            for i, k in enumerate(reversed(pred_kpts.cpu().numpy().data)):  # one host transfer, no per-kpt syncs
                 annotator.kpts(
                     k,
                     self.orig_shape,

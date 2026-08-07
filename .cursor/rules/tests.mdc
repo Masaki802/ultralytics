@@ -1,0 +1,18 @@
+---
+description: Require deterministic regression coverage for the approved Results.plot public API change.
+globs: tests/test_python.py
+alwaysApply: false
+---
+
+# Focused tests
+
+- Add tests to `tests/test_python.py`; do not create a new upstream test file.
+- This public API behavior is the high-risk regression path that justifies minimal new tests under `AGENTS.md`.
+- Use a small synthetic `Results` object on CPU. Tests must not load weights, infer, access the network, or require GPU.
+- Cover default/`None`, one class, multiple classes, an empty list, and an unknown class ID.
+- Prove the original `Results` data remains unchanged after plotting.
+- Include aligned per-instance data (masks or keypoints) so a box-only implementation cannot pass.
+- Exercise Torch and NumPy-backed results when the current API supports both.
+- Assert observable behavior or deterministic pixels/counts; do not assert implementation details.
+- Name the focused cases with `plot_classes` so the governed check can select them.
+

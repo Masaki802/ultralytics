@@ -1,0 +1,19 @@
+{
+  "issue": "FEA-3",
+  "linear_identifier": "FEA-3",
+  "expected_branch": "feature/fea-3",
+  "branch": "feature/fea-3",
+  "base_sha": "b168a97f4ff96b99427a998cb9dd82c39284f95d",
+  "upstream_base_sha": "9e793c1a70b455977a35bc493cf52d4308db2a2d",
+  "allowlist": [
+    "ultralytics/engine/results.py",
+    "tests/test_python.py",
+    "docs/en/modes/predict.md"
+  ],
+  "contribution_paths": [
+    "ultralytics/engine/results.py",
+    "tests/test_python.py",
+    "docs/en/modes/predict.md"
+  ],
+  "design_approved": true
+}

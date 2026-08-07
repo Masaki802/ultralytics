@@ -889,6 +889,102 @@ def test_results_plot_without_boxes():
         assert r.plot(color_mode=color_mode).shape == orig_img.shape
 
 
+def _plot_classes_result(as_numpy: bool = False):
+    """Build a synthetic CPU Results fixture with aligned boxes, masks, and keypoints."""
+    from ultralytics.engine.results import Results
+
+    img = np.zeros((64, 64, 3), dtype=np.uint8)
+    # Non-overlapping class-0 (top-left) and class-5 (bottom-right) instances
+    boxes = torch.tensor(
+        [
+            [2.0, 2.0, 22.0, 22.0, 0.9, 0.0],
+            [40.0, 40.0, 60.0, 60.0, 0.8, 5.0],
+        ]
+    )
+    masks = torch.zeros((2, 64, 64), dtype=torch.float32)
+    masks[0, 2:22, 2:22] = 1.0
+    masks[1, 40:60, 40:60] = 1.0
+    keypoints = torch.tensor(
+        [
+            [[12.0, 12.0, 1.0], [18.0, 12.0, 1.0]],
+            [[50.0, 50.0, 1.0], [56.0, 50.0, 1.0]],
+        ]
+    )
+    if as_numpy:
+        boxes, masks, keypoints = boxes.numpy(), masks.numpy(), keypoints.numpy()
+    return Results(
+        img,
+        path="plot_classes.jpg",
+        names={0: "person", 5: "bus"},
+        boxes=boxes,
+        masks=masks,
+        keypoints=keypoints,
+    )
+
+
+def test_plot_classes_none_matches_default():
+    """Omitting classes or passing None must match the unfiltered plot."""
+    r = _plot_classes_result()
+    expected = r.plot()
+    np.testing.assert_array_equal(r.plot(classes=None), expected)
+
+
+def test_plot_classes_one_multi_empty_unknown():
+    """Filter by one class, multiple classes, empty list, and unknown IDs."""
+    from ultralytics.engine.results import Results
+
+    r = _plot_classes_result()
+    only0 = Results(
+        r.orig_img.copy(),
+        path=r.path,
+        names=r.names,
+        boxes=r.boxes.data[:1].clone(),
+        masks=r.masks.data[:1].clone(),
+        keypoints=r.keypoints.data[:1].clone(),
+    )
+    blank = Results(r.orig_img.copy(), path=r.path, names=r.names)
+    np.testing.assert_array_equal(r.plot(classes=[0]), only0.plot())
+    np.testing.assert_array_equal(r.plot(classes=[0, 5]), r.plot())
+    np.testing.assert_array_equal(r.plot(classes=[]), blank.plot())
+    np.testing.assert_array_equal(r.plot(classes=[99]), blank.plot())
+
+
+def test_plot_classes_no_mutation_and_alignment():
+    """plot(classes=...) must not mutate stored tensors and must keep masks/keypoints aligned."""
+    r = _plot_classes_result()
+    boxes_before = r.boxes.data.clone()
+    masks_before = r.masks.data.clone()
+    kpts_before = r.keypoints.data.clone()
+    filtered = r.plot(classes=[0])
+    np.testing.assert_array_equal(r.boxes.data, boxes_before)
+    np.testing.assert_array_equal(r.masks.data, masks_before)
+    np.testing.assert_array_equal(r.keypoints.data, kpts_before)
+    # Class-5 region must stay blank when filtering to class 0 (box+mask+kpt alignment)
+    assert not filtered[40:60, 40:60].any()
+    assert filtered[2:22, 2:22].any()
+
+
+def test_plot_classes_numpy_backed():
+    """NumPy-backed Results must apply the same display-only class filter."""
+    from ultralytics.engine.results import Results
+
+    r = _plot_classes_result(as_numpy=True)
+    assert isinstance(r.boxes.data, np.ndarray)
+    only0 = Results(
+        r.orig_img.copy(),
+        path=r.path,
+        names=r.names,
+        boxes=r.boxes.data[:1].copy(),
+        masks=r.masks.data[:1].copy(),
+        keypoints=r.keypoints.data[:1].copy(),
+    )
+    blank = Results(r.orig_img.copy(), path=r.path, names=r.names)
+    boxes_before = r.boxes.data.copy()
+    np.testing.assert_array_equal(r.plot(classes=[0]), only0.plot())
+    np.testing.assert_array_equal(r.plot(classes=[]), blank.plot())
+    np.testing.assert_array_equal(r.boxes.data, boxes_before)
+
+
 def test_results_depth_field():
     """A depth array becomes a DepthMap that survives the .cpu().numpy() chain."""
     from ultralytics.engine.results import DepthMap, Results
