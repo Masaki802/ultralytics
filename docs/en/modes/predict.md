@@ -849,12 +849,17 @@ The `plot()` method in `Results` objects facilitates visualization of prediction
         im_bgr = r.plot()  # BGR-order numpy array
         im_rgb = Image.fromarray(im_bgr[..., ::-1])  # RGB-order PIL image
 
+        # Show only selected class IDs (rendering only; stored predictions are unchanged)
+        r.plot(classes=[0, 5])
+
         # Show results to screen (in supported environments)
         r.show()
 
         # Save results to disk
         r.save(filename=f"results{i}.jpg")
     ```
+
+`plot(classes=[...])` filters which detections are drawn. It does not rerun inference or modify the stored `Results`. Use `classes=None` (default) to show all instances, or `classes=[]` to draw no per-instance boxes, masks, keypoints, or oriented boxes.
 
 ### `plot()` Method Parameters
 
@@ -879,6 +884,7 @@ The `plot()` method supports various arguments to customize the output:
 | `filename`   | `str`                        | Path and name of the file to save the annotated image if `save` is `True`. | `None`            |
 | `color_mode` | `str`                        | Specify the color mode, e.g., 'instance' or 'class'.                       | `'class'`         |
 | `txt_color`  | `tuple[int, int, int]`       | BGR text color for bounding box and image classification label.            | `(255, 255, 255)` |
+| `classes`    | `list[int]`                  | Class IDs to plot. `None` plots all; `[]` plots no per-instance overlays.  | `None`            |
 
 ## Thread-Safe Inference
 
